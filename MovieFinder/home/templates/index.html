@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MovieFinder</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #08090d;
+            --card: #11131a;
+            --card-hover: #171a22;
+            --border: #272a34;
+            --text: #ffffff;
+            --muted: #8d919d;
+            --red: #e50914;
+            --red-dark: #2b1014;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        button,
+        input {
+            font-family: inherit;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .container {
+            width: min(1200px, 92%);
+            margin: auto;
+        }
+
+
+        /* =========================
+           HEADER
+        ========================= */
+
+        header {
+            padding: 24px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .logo span {
+            color: var(--red);
+        }
+
+        .badge {
+            border: 1px solid var(--border);
+            background: #101218;
+            color: var(--muted);
+            padding: 8px 14px;
+            border-radius: 50px;
+            font-size: 13px;
+        }
+
+
+        /* =========================
+           HERO
+        ========================= */
+
+        .hero {
+            text-align: center;
+            padding: 75px 0 40px;
+        }
+
+        .hero h1 {
+            font-size: clamp(42px, 6vw, 72px);
+            line-height: 1;
+            letter-spacing: -4px;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 span {
+            color: var(--red);
+        }
+
+        .hero p {
+            color: var(--muted);
+            font-size: 17px;
+            line-height: 1.6;
+        }
+
+
+        /* =========================
+           SEARCH
+        ========================= */
+
+        .search-box {
+            width: min(760px, 100%);
+            margin: 32px auto 15px;
+
+            display: flex;
+            align-items: center;
+
+            padding: 7px;
+
+            background: #12141b;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+
+            transition: 0.2s;
+        }
+
+        .search-box:focus-within {
+            border-color: #484c58;
+            box-shadow: 0 0 0 4px rgba(229, 9, 20, 0.06);
+        }
+
+        .search-box input {
+            flex: 1;
+            min-width: 0;
+
+            border: none;
+            outline: none;
+
+            background: transparent;
+            color: white;
+
+            padding: 15px 16px;
+            font-size: 16px;
+        }
+
+        .search-box input::placeholder {
+            color: #686c77;
+        }
+
+        .search-box button {
+            border: none;
+            background: var(--red);
+            color: white;
+
+            padding: 0 26px;
+            height: 48px;
+
+            border-radius: 11px;
+
+            font-weight: 700;
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+        .search-box button:hover {
+            background: #f51a25;
+        }
+
+        .search-box button:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+
+        /* =========================
+           MESSAGE
+        ========================= */
+
+        .message {
+            height: 24px;
+            color: #ff7373;
+            font-size: 14px;
+        }
+
+
+        /* =========================
+           STATUS
+        ========================= */
+
+        .status {
+            display: none;
+
+            text-align: center;
+            color: var(--muted);
+
+            margin: 20px 0 25px;
+
+            font-size: 14px;
+        }
+
+        .loader {
+            display: inline-block;
+
+            width: 16px;
+            height: 16px;
+
+            border: 2px solid #444751;
+            border-top-color: var(--red);
+
+            border-radius: 50%;
+
+            animation: spin 0.7s linear infinite;
+
+            vertical-align: middle;
+            margin-right: 7px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+
+        /* =========================
+           FILTERS
+        ========================= */
+
+        .filters {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+
+            gap: 10px;
+
+            margin: 15px 0 35px;
+        }
+
+        .filter-btn {
+            border: 1px solid var(--border);
+
+            background: #11131a;
+            color: var(--muted);
+
+            padding: 10px 17px;
+
+            border-radius: 50px;
+
+            cursor: pointer;
+
+            font-size: 13px;
+
+            transition: 0.2s;
+        }
+
+        .filter-btn:hover {
+            color: white;
+            border-color: #444854;
+        }
+
+        .filter-btn.active {
+            background: var(--red-dark);
+            border-color: var(--red);
+            color: white;
+        }
+
+
+        /* =========================
+           RESULT HEADER
+        ========================= */
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            margin-bottom: 18px;
+        }
+
+        .result-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .result-count {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+
+        /* =========================
+           MOVIE GRID
+        ========================= */
+
+        .movie-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(5, minmax(0, 1fr));
+
+            gap: 18px;
+
+            padding-bottom: 70px;
+        }
+
+
+        /* =========================
+           MOVIE CARD
+        ========================= */
+
+        .movie-card {
+            background: var(--card);
+
+            border: 1px solid #20232d;
+
+            border-radius: 14px;
+
+            overflow: hidden;
+
+            transition:
+                transform 0.25s ease,
+                border-color 0.25s ease,
+                background 0.25s ease;
+
+            min-width: 0;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-6px);
+
+            border-color: #444854;
+
+            background: var(--card-hover);
+        }
+
+
+        /* =========================
+           POSTER
+        ========================= */
+
+        .poster {
+            position: relative;
+
+            width: 100%;
+
+            aspect-ratio: 2 / 3;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    #1c1e27,
+                    #0c0d11
+                );
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            overflow: hidden;
+
+            font-size: 42px;
+        }
+
+        .poster img {
+            width: 100%;
+            height: 100%;
+
+            object-fit: cover;
+
+            display: block;
+        }
+
+
+        /* =========================
+           PLATFORM BADGE
+        ========================= */
+
+        .poster-platform {
+            position: absolute;
+
+            left: 10px;
+            top: 10px;
+
+            padding: 5px 9px;
+
+            background: rgba(0, 0, 0, 0.75);
+
+            border: 1px solid rgba(255, 255, 255, 0.12);
+
+            border-radius: 7px;
+
+            color: white;
+
+            font-size: 11px;
+            font-weight: 700;
+
+            backdrop-filter: blur(5px);
+        }
+
+
+        /* =========================
+           MOVIE INFO
+        ========================= */
+
+        .movie-info {
+            padding: 13px;
+        }
+
+        .movie-title {
+            font-size: 15px;
+
+            font-weight: 700;
+
+            line-height: 1.35;
+
+            white-space: nowrap;
+
+            overflow: hidden;
+
+            text-overflow: ellipsis;
+
+            margin-bottom: 10px;
+        }
+
+        .movie-meta {
+            display: flex;
+
+            justify-content: space-between;
+            align-items: center;
+
+            gap: 8px;
+
+            margin-top: 7px;
+
+            font-size: 12px;
+
+            color: var(--muted);
+        }
+
+        .movie-type {
+            text-transform: capitalize;
+        }
+
+        .subscription {
+            color: #d4d6dc;
+        }
+
+        .watch-link {
+            color: #f3c969;
+
+            font-weight: 600;
+
+            transition: 0.2s;
+        }
+
+        .watch-link:hover {
+            color: white;
+        }
+
+
+        /* =========================
+           EMPTY STATE
+        ========================= */
+
+        .empty {
+            grid-column: 1 / -1;
+
+            text-align: center;
+
+            padding: 80px 20px;
+
+            color: var(--muted);
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .empty h3 {
+            color: white;
+
+            font-size: 21px;
+
+            margin-bottom: 8px;
+        }
+
+        .empty p {
+            font-size: 14px;
+        }
+
+
+        /* =========================
+           ERROR
+        ========================= */
+
+        .error {
+            grid-column: 1 / -1;
+
+            text-align: center;
+
+            padding: 60px 20px;
+
+            color: #ff7777;
+        }
+
+
+        /* =========================
+           FOOTER
+        ========================= */
+
+        footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+
+            padding: 25px 0;
+
+            color: #686c77;
+
+            text-align: center;
+
+            font-size: 13px;
+        }
+
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 1050px) {
+
+            .movie-grid {
+                grid-template-columns:
+                    repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 800px) {
+
+            .hero {
+                padding-top: 55px;
+            }
+
+            .movie-grid {
+                grid-template-columns:
+                    repeat(3, minmax(0, 1fr));
+            }
+
+            .badge {
+                display: none;
+            }
+        }
+
+        @media (max-width: 580px) {
+
+            .container {
+                width: 94%;
+            }
+
+            .hero {
+                padding-top: 45px;
+            }
+
+            .hero h1 {
+                font-size: 43px;
+                letter-spacing: -2px;
+            }
+
+            .hero p {
+                font-size: 15px;
+            }
+
+            .search-box {
+                flex-direction: column;
+
+                padding: 6px;
+            }
+
+            .search-box input {
+                width: 100%;
+            }
+
+            .search-box button {
+                width: 100%;
+            }
+
+            .movie-grid {
+                grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+
+                gap: 12px;
+            }
+
+            .movie-title {
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 360px) {
+
+            .movie-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+
+<body>
+
+
+    <!-- =========================
+         HEADER
+    ========================= -->
+
+    <header>
+
+        <div class="container">
+
+            <nav class="navbar">
+
+                <div class="logo">
+                    Movie<span>Finder</span>
+                </div>
+
+                <div class="badge">
+                    Multi-platform movie search
+                </div>
+
+            </nav>
+
+        </div>
+
+    </header>
+
+
+    <!-- =========================
+         MAIN
+    ========================= -->
+
+    <main>
+
+        <!-- HERO -->
+
+        <section class="hero">
+
+            <div class="container">
+
+                <h1>
+                    Find your next <span>movie.</span>
+                </h1>
+
+                <p>
+                    Search movies from multiple platforms
+                    in one place.
+                </p>
+
+
+                <!-- SEARCH -->
+
+                <div
+                    class="search-box"
+                    id="searchForm"
+                >
+
+                    <input
+                        type="text"
+                        id="searchInput"
+                        placeholder="Search movies like Spider-Man, Dune..."
+                        autocomplete="off"
+                    >
+
+                    <button
+                        type="button"
+                        id="btn"
+                    >
+                        Search
+                    </button>
+
+                </div>
+
+
+                <div
+                    class="message"
+                    id="message"
+                ></div>
+
+
+                <!-- LOADING -->
+
+                <div
+                    class="status"
+                    id="status"
+                >
+
+                    <span class="loader"></span>
+
+                    Searching movies...
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             MOVIES SECTION
+        ========================= -->
+
+        <section class="container">
+
+
+            <!-- FILTERS -->
+
+            <div
+                class="filters"
+                id="filters"
+            >
+
+                <button
+                    class="filter-btn active"
+                    data-platform="All"
+                >
+                    All
+                </button>
+
+                <button
+                    class="filter-btn"
+                    data-platform="Uflx"
+                >
+                    Uflx
+                </button>
+
+                <button
+                    class="filter-btn"
+                    data-platform="Prime"
+                >
+                    Prime Video
+                </button>
+
+                <button
+                    class="filter-btn"
+                    data-platform="Disney+"
+                >
+                    Disney+
+                </button>
+
+                <button
+                    class="filter-btn"
+                    data-platform="JioHotstar"
+                >
+                    JioHotstar
+                </button>
+
+            </div>
+
+
+            <!-- RESULT HEADER -->
+
+            <div class="result-header">
+
+                <div
+                    class="result-title"
+                    id="resultTitle"
+                >
+                    Search Results
+                </div>
+
+                <div
+                    class="result-count"
+                    id="resultCount"
+                >
+                    0 movies
+                </div>
+
+            </div>
+
+
+            <!-- MOVIE GRID -->
+
+            <div
+                class="movie-grid"
+                id="movieGrid"
+            >
+
+                <div class="empty">
+
+                    <div class="empty-icon">
+                        🎬
+                    </div>
+
+                    <h3>
+                        Search for a movie
+                    </h3>
+
+                    <p>
+                        Find movies across multiple platforms.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <div class="container">
+
+            MovieFinder · Search smarter, watch better.
+
+        </div>
+
+    </footer>
+
+
+    <!-- =========================
+         JAVASCRIPT
+    ========================= -->
+
+    <script>
+
+        const movieGrid =
+            document.getElementById("movieGrid");
+
+        const searchInput =
+            document.getElementById("searchInput");
+
+        const searchButton =
+            document.getElementById("btn");
+
+        const status =
+            document.getElementById("status");
+
+        const message =
+            document.getElementById("message");
+
+        const filters =
+            document.getElementById("filters");
+
+        const resultTitle =
+            document.getElementById("resultTitle");
+
+        const resultCount =
+            document.getElementById("resultCount");
+
+
+        let allMovies = [];
+
+        let activePlatform = "All";
+
+
+        /* =========================
+           CSRF TOKEN
+        ========================= */
+
+        const csrfToken =
+            "{{ csrf_token }}";
+
+
+        /* =========================
+           SHOW MESSAGE
+        ========================= */
+
+        function showMessage(text) {
+
+            message.innerText = text;
+
+            setTimeout(() => {
+
+                message.innerText = "";
+
+            }, 2000);
+        }
+
+
+        /* =========================
+           LOADING
+        ========================= */
+
+        function setLoading(loading) {
+
+            if (loading) {
+
+                status.style.display = "block";
+
+                searchButton.disabled = true;
+
+                searchButton.innerText =
+                    "Searching...";
+
+            } else {
+
+                status.style.display = "none";
+
+                searchButton.disabled = false;
+
+                searchButton.innerText =
+                    "Search";
+            }
+        }
+
+
+        /* =========================
+           GET MOVIE VALUE
+        ========================= */
+
+        function getMovieValue(movie, key) {
+
+            /*
+                Database response:
+
+                movie_title
+                movie_image
+                movie_link
+                movie_subscription
+                movie_type
+                movie_platform
+
+
+                Scraper response:
+
+                title
+                image
+                link
+                subscription
+                type
+                platform
+            */
+
+            const map = {
+
+                title: [
+                    "movie_title",
+                    "title"
+                ],
+
+                image: [
+                    "movie_image",
+                    "image"
+                ],
+
+                link: [
+                    "movie_link",
+                    "link"
+                ],
+
+                subscription: [
+                    "movie_subscription",
+                    "subscription"
+                ],
+
+                type: [
+                    "movie_type",
+                    "type"
+                ],
+
+                platform: [
+                    "movie_platform",
+                    "platform"
+                ]
+
+            };
+
+
+            for (const field of map[key]) {
+
+                if (
+                    movie[field] !== undefined &&
+                    movie[field] !== null
+                ) {
+
+                    return movie[field];
+                }
+            }
+
+
+            return "";
+        }
+
+
+        /* =========================
+           SHOW MOVIES
+        ========================= */
+
+        function showMovies(movies) {
+
+            movieGrid.innerHTML = "";
+
+            if (
+                !movies ||
+                movies.length === 0
+            ) {
+
+                movieGrid.innerHTML = `
+
+                    <div class="empty">
+
+                        <div class="empty-icon">
+                            🔍
+                        </div>
+
+                        <h3>
+                            No movies found
+                        </h3>
+
+                        <p>
+                            Try searching with another movie name.
+                        </p>
+
+                    </div>
+
+                `;
+
+                resultCount.innerText =
+                    "0 movies";
+
+                return;
+            }
+
+
+            let visibleMovies = movies;
+
+
+            /* PLATFORM FILTER */
+
+            if (activePlatform !== "All") {
+
+                visibleMovies =
+                    movies.filter(movie => {
+
+                        const platform =
+                            getMovieValue(
+                                movie,
+                                "platform"
+                            );
+
+                        return platform
+                            .toLowerCase()
+                            .includes(
+                                activePlatform.toLowerCase()
+                            );
+
+                    });
+
+            }
+
+
+            resultCount.innerText =
+                `${visibleMovies.length} ${
+                    visibleMovies.length === 1
+                        ? "movie"
+                        : "movies"
+                }`;
+
+
+            if (visibleMovies.length === 0) {
+
+                movieGrid.innerHTML = `
+
+                    <div class="empty">
+
+                        <div class="empty-icon">
+                            🎭
+                        </div>
+
+                        <h3>
+                            No movies on this platform
+                        </h3>
+
+                        <p>
+                            Try another platform filter.
+                        </p>
+
+                    </div>
+
+                `;
+
+                return;
+            }
+
+
+            /* CREATE CARDS */
+
+            visibleMovies.forEach(
+                (movie, index) => {
+
+                    const title =
+                        getMovieValue(
+                            movie,
+                            "title"
+                        );
+
+                    const image =
+                        getMovieValue(
+                            movie,
+                            "image"
+                        );
+
+                    const link =
+                        getMovieValue(
+                            movie,
+                            "link"
+                        );
+
+                    const subscription =
+                        getMovieValue(
+                            movie,
+                            "subscription"
+                        );
+
+                    const type =
+                        getMovieValue(
+                            movie,
+                            "type"
+                        );
+
+                    const platform =
+                        getMovieValue(
+                            movie,
+                            "platform"
+                        );
+
+
+                    const card =
+                        document.createElement(
+                            "article"
+                        );
+
+                    card.className =
+                        "movie-card";
+
+
+                    card.innerHTML = `
+
+                        <div class="poster">
+
+                            <img
+                                src="${image}"
+                                alt="${title}"
+                                loading="lazy"
+                            >
+
+                            <div class="poster-platform">
+                                ${platform || "Unknown"}
+                            </div>
+
+                        </div>
+
+
+                        <div class="movie-info">
+
+                            <div
+                                class="movie-title"
+                                title="${title}"
+                            >
+                                ${title || "Unknown title"}
+                            </div>
+
+
+                            <div class="movie-meta">
+
+                                <span class="subscription">
+                                    ${subscription || "Unknown"}
+                                </span>
+
+                                ${
+                                    link
+                                    ? `
+                                        <a
+                                            href="${link}"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="watch-link"
+                                        >
+                                            Watch ↗
+                                        </a>
+                                    `
+                                    : ""
+                                }
+
+                            </div>
+
+
+                            <div class="movie-meta">
+
+                                <span class="movie-type">
+                                    ${type || "Movie"}
+                                </span>
+
+                                <span>
+                                    #${index + 1}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    `;
+
+
+                    /* IMAGE ERROR */
+
+                    const imageElement =
+                        card.querySelector("img");
+
+
+                    imageElement.addEventListener(
+                        "error",
+                        function () {
+
+                            this.style.display =
+                                "none";
+
+                            this.parentElement
+                                .insertAdjacentHTML(
+                                    "afterbegin",
+                                    `<span>🎬</span>`
+                                );
+
+                        }
+                    );
+
+
+                    movieGrid.appendChild(card);
+
+                }
+            );
+
+        }
+
+
+        /* =========================
+           SEARCH
+        ========================= */
+
+        async function searchMovies() {
+
+            const movieName =
+                searchInput.value.trim();
+
+
+            /* EMPTY SEARCH */
+
+            if (!movieName) {
+
+                showMessage(
+                    "Write something in search box!"
+                );
+
+                searchInput.focus();
+
+                return;
+            }
+
+
+            setLoading(true);
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/search/",
+                        {
+
+                            method: "POST",
+
+                            headers: {
+
+                                "Content-Type":
+                                    "application/json",
+
+                                "X-CSRFToken":
+                                    csrfToken
+
+                            },
+
+                            body:
+                                JSON.stringify({
+
+                                    movie_name:
+                                        movieName
+
+                                })
+
+                        }
+                    );
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        `HTTP error: ${response.status}`
+                    );
+                }
+
+
+                const data =
+                    await response.json();
+
+
+                console.log(
+                    "API Response:",
+                    data
+                );
+
+
+                if (
+                    !data.movies ||
+                    !Array.isArray(data.movies)
+                ) {
+
+                    throw new Error(
+                        "Invalid movies data received"
+                    );
+                }
+
+
+                allMovies =
+                    data.movies;
+
+
+                resultTitle.innerText =
+                    `Results for "${movieName}"`;
+
+
+                showMovies(
+                    allMovies
+                );
+
+
+            } catch (error) {
+
+                console.error(
+                    "Search error:",
+                    error
+                );
+
+
+                movieGrid.innerHTML = `
+
+                    <div class="error">
+
+                        <h3>
+                            Something went wrong
+                        </h3>
+
+                        <p>
+                            Unable to fetch movies.
+                            Please try again.
+                        </p>
+
+                    </div>
+
+                `;
+
+                resultCount.innerText =
+                    "0 movies";
+
+            } finally {
+
+                setLoading(false);
+
+            }
+
+        }
+
+
+        /* =========================
+           SEARCH BUTTON
+        ========================= */
+
+        searchButton.addEventListener(
+            "click",
+            searchMovies
+        );
+
+
+        /* =========================
+           ENTER KEY
+        ========================= */
+
+        searchInput.addEventListener(
+            "keydown",
+            function (event) {
+
+                if (
+                    event.key === "Enter"
+                ) {
+
+                    searchMovies();
+
+                }
+
+            }
+        );
+
+
+        /* =========================
+           PLATFORM FILTER
+        ========================= */
+
+        filters.addEventListener(
+            "click",
+            function (event) {
+
+                const button =
+                    event.target.closest(
+                        ".filter-btn"
+                    );
+
+
+                if (!button) {
+                    return;
+                }
+
+
+                activePlatform =
+                    button.dataset.platform;
+
+
+                document
+                    .querySelectorAll(
+                        ".filter-btn"
+                    )
+                    .forEach(
+                        btn => {
+
+                            btn.classList.remove(
+                                "active"
+                            );
+
+                        }
+                    );
+
+
+                button.classList.add(
+                    "active"
+                );
+
+
+                showMovies(
+                    allMovies
+                );
+
+            }
+        );
+
+
+    </script>
+
+</body>
+
+</html>
